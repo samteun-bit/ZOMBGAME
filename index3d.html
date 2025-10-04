@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ZombWave 3D - Zombie Survival Game</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            overflow: hidden;
+            background: #000;
+        }
+
+        #game-container {
+            width: 100vw;
+            height: 100vh;
+        }
+
+        /* UI 오버레이 */
+        .ui-overlay {
+            position: fixed;
+            pointer-events: none;
+            color: white;
+            z-index: 100;
+        }
+
+        /* 웨이브 표시 */
+        #wave-text {
+            top: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 32px;
+            font-weight: bold;
+            text-shadow: 2px 2px 4px #000;
+        }
+
+        /* 레벨 & 강화 */
+        #level-text {
+            top: 20px;
+            left: 20px;
+            font-size: 24px;
+            font-weight: bold;
+            color: #ffff00;
+            text-shadow: 2px 2px 4px #000;
+        }
+
+        #upgrades-text {
+            top: 55px;
+            left: 20px;
+            font-size: 14px;
+            color: #00ffff;
+            text-shadow: 1px 1px 2px #000;
+            line-height: 1.5;
+        }
+
+        /* 체력바 */
+        #health-container {
+            bottom: 60px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 400px;
+        }
+
+        .bar-bg {
+            background: #333;
+            height: 30px;
+            border-radius: 5px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .bar-fill {
+            background: #00ff00;
+            height: 100%;
+            transition: width 0.3s, background 0.3s;
+        }
+
+        .bar-text {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-weight: bold;
+            text-shadow: 1px 1px 2px #000;
+        }
+
+        /* 경험치바 */
+        #xp-container {
+            bottom: 25px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 400px;
+        }
+
+        #xp-container .bar-bg {
+            height: 20px;
+        }
+
+        #xp-container .bar-fill {
+            background: #ffff00;
+        }
+
+        #xp-container .bar-text {
+            font-size: 14px;
+        }
+
+        /* 버프 표시 */
+        #buff-container {
+            top: 20px;
+            right: 20px;
+            pointer-events: none;
+        }
+
+        .buff-item {
+            font-size: 16px;
+            font-weight: bold;
+            text-shadow: 2px 2px 4px #000;
+            margin-bottom: 5px;
+        }
+
+        /* 레벨업 메뉴 */
+        #levelup-menu {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: rgba(0, 0, 0, 0.8);
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 200;
+            pointer-events: auto;
+        }
+
+        #levelup-menu h2 {
+            color: #ffff00;
+            font-size: 48px;
+            margin-bottom: 40px;
+            text-shadow: 3px 3px 6px #000;
+        }
+
+        .upgrade-btn {
+            background: #4444ff;
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            font-size: 20px;
+            margin: 10px;
+            cursor: pointer;
+            border-radius: 5px;
+            transition: background 0.3s;
+            pointer-events: auto;
+        }
+
+        .upgrade-btn:hover {
+            background: #6666ff;
+        }
+
+        /* 게임 오버 */
+        #game-over {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: rgba(0, 0, 0, 0.9);
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 300;
+            pointer-events: auto;
+        }
+
+        #game-over h2 {
+            color: #ff0000;
+            font-size: 64px;
+            margin-bottom: 20px;
+            text-shadow: 4px 4px 8px #000;
+        }
+
+        #game-over p {
+            color: white;
+            font-size: 32px;
+            margin-bottom: 40px;
+        }
+
+        #restart-btn {
+            background: #00ff00;
+            color: white;
+            border: none;
+            padding: 20px 60px;
+            font-size: 32px;
+            cursor: pointer;
+            border-radius: 10px;
+            font-weight: bold;
+            transition: background 0.3s;
+            pointer-events: auto;
+        }
+
+        #restart-btn:hover {
+            background: #00dd00;
+        }
+    </style>
+</head>
+<body>
+    <div id="game-container"></div>
+
+    <!-- UI 오버레이 -->
+    <div id="wave-text" class="ui-overlay">Wave 1</div>
+    <div id="level-text" class="ui-overlay">Level 1</div>
+    <div id="upgrades-text" class="ui-overlay"></div>
+
+    <div id="health-container" class="ui-overlay">
+        <div class="bar-bg">
+            <div id="health-bar" class="bar-fill" style="width: 100%;"></div>
+            <div id="health-text" class="bar-text">100 / 100</div>
+        </div>
+    </div>
+
+    <div id="xp-container" class="ui-overlay">
+        <div class="bar-bg">
+            <div id="xp-bar" class="bar-fill" style="width: 0%;"></div>
+            <div id="xp-text" class="bar-text">0%</div>
+        </div>
+    </div>
+
+    <div id="buff-container" class="ui-overlay"></div>
+
+    <!-- 레벨업 메뉴 -->
+    <div id="levelup-menu">
+        <h2>LEVEL UP!</h2>
+        <button class="upgrade-btn" data-upgrade="axeSpeed">도끼 속도 증가</button>
+        <button class="upgrade-btn" data-upgrade="axeDamage">도끼 데미지 증가</button>
+        <button class="upgrade-btn" data-upgrade="playerSpeed">이동 속도 증가</button>
+        <button class="upgrade-btn" data-upgrade="maxHealth">최대 체력 증가</button>
+        <button class="upgrade-btn" data-upgrade="healthRegen">체력 회복 속도 증가</button>
+    </div>
+
+    <!-- 게임 오버 -->
+    <div id="game-over">
+        <h2>GAME OVER</h2>
+        <p>You survived <span id="final-wave">0</span> waves</p>
+        <button id="restart-btn">RESTART</button>
+    </div>
+
+    <script type="module" src="/src/main3d.js"></script>
+</body>
+</html>
