@@ -1,0 +1,17 @@
+{
+  "name": "zombwave",
+  "version": "1.0.0",
+  "description": "Zombie Wave Survival Game",
+  "main": "index.html",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "devDependencies": {
+    "vite": "^5.0.0"
+  },
+  "dependencies": {
+    "phaser": "^3.80.1"
+  }
+}
