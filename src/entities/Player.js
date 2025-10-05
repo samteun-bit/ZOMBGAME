@@ -17,7 +17,7 @@ export class Player {
         // 레벨 & 경험치
         this.level = 1;
         this.xp = 0;
-        this.xpToLevelUp = GameConfig.levelUp.xpPerLevel;
+        this.xpToLevelUp = this.calculateXPForNextLevel();
 
         // 강화 레벨
         this.upgrades = {
@@ -104,9 +104,18 @@ export class Player {
         }
     }
 
+    calculateXPForNextLevel() {
+        // 레벨이 오를수록 필요 경험치가 기하급수적으로 증가
+        // 공식: baseXP * (scaling ^ (level - 1))
+        return Math.floor(GameConfig.levelUp.baseXP * Math.pow(GameConfig.levelUp.xpScaling, this.level - 1));
+    }
+
     levelUp() {
         this.xp -= this.xpToLevelUp;
         this.level++;
+
+        // 다음 레벨에 필요한 경험치 재계산
+        this.xpToLevelUp = this.calculateXPForNextLevel();
 
         // 게임 일시정지하고 레벨업 메뉴 표시
         this.scene.physics.pause();

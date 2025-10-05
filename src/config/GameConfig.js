@@ -86,7 +86,8 @@ export const GameConfig = {
 
     // 레벨업 설정
     levelUp: {
-        xpPerLevel: 100,
+        baseXP: 100, // 레벨 1->2에 필요한 기본 경험치
+        xpScaling: 1.5, // 레벨당 경험치 증가 배율
         upgrades: {
             axeSpeed: {
                 name: '도끼 속도 증가',
